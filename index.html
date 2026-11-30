@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>연대순 성경</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#7a4b2a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="연대순 성경">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#2b2622;--mute:#8a7f74;--acc:#7a4b2a;--line:#e8e0d4;--ok:#3f7d4e}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1815;--card:#26211d;--ink:#eee7de;--mute:#a1968a;--acc:#e0a878;--line:#3a332d;--ok:#7dc08c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;line-height:1.7;padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px;z-index:5;display:flex;align-items:center;gap:10px}
+header h1{font-size:17px;margin:0;flex:1}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px}
+button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.wrap{max-width:720px;margin:0 auto;padding:12px 16px 80px}
+.prog{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:6px 0 14px}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--ok)}
+.era{margin:10px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.era>summary{padding:12px 14px;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+.era>summary span{color:var(--mute);font-weight:400;font-size:13px}
+.ev{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line)}
+.ev input{width:22px;height:22px;accent-color:var(--ok);flex:none}
+.ev a{flex:1;color:var(--ink);text-decoration:none}
+.ev small{display:block;color:var(--mute);font-size:12px;line-height:1.3}
+.ev.done a{color:var(--mute)}
+h2{font-size:20px;margin:6px 0 2px}
+.refs{color:var(--mute);font-size:13px;margin-bottom:12px}
+.bk{font-weight:700;color:var(--acc);margin:18px 0 6px;font-size:15px}
+.sec{font-weight:700;font-size:14px;margin:12px 0 2px;color:var(--mute)}
+.v{font-size:18px;margin:0 0 6px}
+.v sup{color:var(--acc);font-size:11px;margin-right:3px;font-weight:700}
+.notes{margin-top:26px;border-top:2px solid var(--line);padding-top:6px}
+.notes h3{font-size:15px;margin:14px 0 6px;color:var(--acc)}
+.n{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:15px}
+.n b{display:block}
+.n .r{color:var(--acc);font-size:13px}
+.nav{display:flex;gap:8px;margin:22px 0}
+.nav button{flex:1}
+.chk{display:flex;align-items:center;gap:10px;justify-content:center;margin:18px 0;font-size:17px}
+.chk input{width:26px;height:26px;accent-color:var(--ok)}
+.tabs{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:9}
+.tabs button{flex:1;border:0;border-radius:0;background:none;padding:12px 4px;font-size:14px;color:var(--mute)}
+.tabs button.on{color:var(--acc);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin:10px 0}
+.grid button{padding:12px 4px}
+.sub{color:var(--mute);font-size:13px;margin:16px 0 4px;font-weight:700}
+.hl-y{background:#fff3a3;color:#222}.hl-g{background:#c9efc2;color:#222}.hl-p{background:#ffd3e2;color:#222}.hl-b{background:#cde6ff;color:#222}
+.ul{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:var(--acc)}
+.v{cursor:pointer;border-radius:6px}
+.bar2{position:fixed;left:8px;right:8px;bottom:calc(58px + env(safe-area-inset-bottom));background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;display:none;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;z-index:10;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.bar2 i{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:inline-block}
+.bar2 button{padding:6px 10px}
+input.q{width:100%;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+mark{background:#ffe27a;color:#222;border-radius:3px}
+.res{padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.res b{color:var(--acc);font-size:13px;display:block}
+.foot{color:var(--mute);font-size:12px;margin-top:30px}
+.foot a{color:var(--acc)}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.row button{flex:1;white-space:nowrap;padding:8px 6px}
+.memo{font-size:14px;color:var(--mute);border-left:3px solid var(--acc);padding:2px 10px;margin:-2px 0 10px;white-space:pre-wrap}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);width:min(92vw,520px);padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog textarea{width:100%;min-height:130px;margin-top:10px;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#cv{width:100%;height:auto;border-radius:12px;display:block;margin-top:10px}
+.grid button.rd{border-color:var(--ok);color:var(--ok);font-weight:700}
+.v.speaking{outline:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.tts{position:fixed;left:8px;right:8px;bottom:calc(58px + env(safe-area-inset-bottom));background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px;display:none;gap:8px;align-items:center;z-index:9;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+body.playing .tts{display:flex}
+body.playing .wrap{padding-bottom:150px}
+.tts span{flex:1;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tts select{font:inherit;padding:6px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.ic{width:24px;height:24px;display:block}
+header button{display:flex;align-items:center;gap:6px;border-radius:999px}
+#back{padding:7px 10px}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px 8px;font-size:12px}
+.tabs button .ic{width:26px;height:26px;padding:3px 12px;box-sizing:content-box;border-radius:999px;transition:background .2s}
+.tabs button.on .ic{background:color-mix(in srgb,var(--acc) 18%,transparent);animation:pop .35s ease}
+@keyframes pop{40%{transform:scale(1.18) rotate(-6deg)}100%{transform:none}}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:14px;z-index:20;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:.92}
+/* 풀이: 절 바로 밑에 작은 글씨 상자로 늘 보임 (옆 칸은 폰에서 너무 좁아서 뺌) */
+.vr>.gls{margin:-2px 0 12px}
+.gl{font-size:13px;line-height:1.55;color:var(--mute);background:color-mix(in srgb,var(--acc) 9%,transparent);border-left:3px solid var(--acc);border-radius:0 8px 8px 0;padding:5px 10px;margin:0 0 4px}
+.gl b{color:var(--acc);font-weight:700;margin-right:5px}
+/* 시작 화면(두둥) + 설명 한 장 */
+#intro{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 40%,#c98a5a,#5c3218);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff8ee;transition:opacity .35s}
+#intro.hide{opacity:0;pointer-events:none}
+#intro img{width:132px;height:132px;border-radius:30px;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:dung .9s cubic-bezier(.2,1.6,.4,1) both}
+#intro h1{font-size:30px;margin:22px 0 4px;letter-spacing:1px;animation:up .5s .45s both}
+#intro p{margin:0;font-size:18px;font-weight:700;animation:up .5s .65s both}
+#intro small{margin-top:6px;opacity:.75;font-size:13px;animation:up .5s .85s both}
+@keyframes dung{0%{transform:scale(.2) rotate(-12deg);opacity:0}60%{transform:scale(1.12) rotate(3deg);opacity:1}100%{transform:none}}
+@keyframes up{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.guide{background:var(--card);color:var(--ink);border-radius:20px;padding:20px 18px 16px;width:min(88vw,400px);box-shadow:0 12px 40px rgba(0,0,0,.4);animation:up .35s both}
+.guide h2{margin:0 0 12px;font-size:20px;text-align:center}
+.guide li{list-style:none;display:flex;gap:10px;align-items:flex-start;margin:0 0 11px;font-size:15px;line-height:1.5}
+.guide li span{font-size:20px;line-height:1.2;flex:none}
+.guide ul{padding:0;margin:0 0 6px}
+.guide label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin:6px 0 12px}
+.guide label input{width:20px;height:20px;accent-color:var(--acc)}
+.guide button{width:100%;padding:12px;font-size:16px}
+</style>
+</head>
+<body>
+<div id="intro"><img src="icon-512.png" alt=""><h1>연대순 성경</h1><p>말씀 따라, 연대순으로</p><small>창세기부터 요한계시록까지 일어난 순서대로</small></div>
+<header><button id="back" style="display:none" aria-label="뒤로"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 id="ttl">연대순 성경</h1><button id="spk" style="display:none" aria-label="읽어주기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3l4.5-4v13L7 14.5H4z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M15 9.2a4 4 0 0 1 0 5.6M17.8 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>듣기</button></header>
+<div class="wrap" id="app">불러오는 중…</div>
+<div class="tts" id="tts"><button id="tp" aria-label="일시정지">⏸</button><span id="tinfo"></span><select id="tr" aria-label="읽는 속도"><option value="0.8">0.8배</option><option value="1">1배</option><option value="1.2">1.2배</option><option value="1.5">1.5배</option></select><button id="tx" aria-label="그만 듣기">✕</button></div>
+<dialog id="dlg"></dialog><div class="toast" id="toast"></div>
+<div class="bar2" id="bar2"><button data-c="tts">여기부터 듣기</button><button data-c="memo">메모</button><button data-c="img">이미지</button><i style="background:#fff3a3" data-c="y"></i><i style="background:#c9efc2" data-c="g"></i><i style="background:#ffd3e2" data-c="p"></i><i style="background:#cde6ff" data-c="b"></i><button data-c="u">밑줄</button><button data-c="x">지우기</button><button data-c="close">닫기</button></div>
+<nav class="tabs"><button data-t="chrono" class="on"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h9a3.5 3.5 0 0 1 0 7h-4a3.5 3.5 0 0 0 0 7h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="0 0"/><circle cx="5" cy="5.5" r="2.5" fill="currentColor"/><circle cx="12" cy="12.5" r="2.1" fill="currentColor" fill-opacity=".55"/><circle cx="19" cy="19.5" r="2.5" fill="currentColor"/></svg>연대순</button><button data-t="bible"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.6 3.5 5.1v13c3.5-.5 6.5 0 8.5 1.4 2-1.4 5-1.9 8.5-1.4v-13C17 4.6 14 5 12 6.5z" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 6.5v13" stroke="currentColor" stroke-width="1.8"/><path d="M16.2 10.1c-.6-1-2.2-.7-2.2.5 0 1.1 2.2 2.5 2.2 2.5s2.2-1.4 2.2-2.5c0-1.2-1.6-1.5-2.2-.5z" fill="currentColor"/></svg>성경</button><button data-t="search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.9"/><path d="M15.2 15.2 20 20" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><path d="M7.8 9.4a3 3 0 0 1 2.3-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>검색</button><button data-t="marks"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11a1 1 0 0 1 1 1V21l-6.5-4-6.5 4V4.5a1 1 0 0 1 1-1z" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><polygon points="12,6.8 12.82,8.87 15.04,9.01 13.33,10.43 13.88,12.59 12,11.4 10.12,12.59 10.67,10.43 8.96,9.01 11.18,8.87" fill="currentColor" stroke="currentColor" stroke-width=".8" stroke-linejoin="round"/></svg>내 표시</button><button data-t="pray"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.3" y="11.2" width="7.4" height="9.8" rx="2" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.8"/><path d="M12 11.2V9.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M12 3.2c1.9 2.1 2.7 3.5 2.7 4.6a2.7 2.7 0 0 1-5.4 0c0-1.1.8-2.5 2.7-4.6z" fill="currentColor"/><path d="M5.2 6.5l1 .6M18.8 6.5l-1 .6M4.8 10h1.1M19.2 10h-1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".6"/></svg>기도문</button></nav>
+<script>
+const NAMES={창:'창세기',출:'출애굽기',레:'레위기',민:'민수기',신:'신명기',수:'여호수아',삿:'사사기',룻:'룻기',삼상:'사무엘상',삼하:'사무엘하',왕상:'열왕기상',왕하:'열왕기하',대상:'역대상',대하:'역대하',스:'에스라',느:'느헤미야',에:'에스더',욥:'욥기',시:'시편',잠:'잠언',전:'전도서',아:'아가',사:'이사야',렘:'예레미야',애:'예레미야애가',겔:'에스겔',단:'다니엘',호:'호세아',욜:'요엘',암:'아모스',옵:'오바댜',욘:'요나',미:'미가',나:'나훔',합:'하박국',습:'스바냐',학:'학개',슥:'스가랴',말:'말라기',마:'마태복음',막:'마가복음',눅:'누가복음',요:'요한복음',행:'사도행전',롬:'로마서',고전:'고린도전서',고후:'고린도후서',갈:'갈라디아서',엡:'에베소서',빌:'빌립보서',골:'골로새서',살전:'데살로니가전서',살후:'데살로니가후서',딤전:'디모데전서',딤후:'디모데후서',딛:'디도서',몬:'빌레몬서',히:'히브리서',약:'야고보서',벧전:'베드로전서',벧후:'베드로후서',요일:'요한일서',요이:'요한이서',요삼:'요한삼서',유:'유다서',계:'요한계시록'};
+const BOOKS=Object.keys(NAMES);
+let D,done={},mem={};
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return mem[k]||null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}}};
+let rc={};// 성경 탭에서 읽은 장
+function load(){try{done=JSON.parse(LS.get('done')||'{}')}catch(e){done={}}try{rc=JSON.parse(LS.get('rc')||'{}')}catch(e){rc={}}}
+function save(){LS.set('done',JSON.stringify(done));LS.set('rc',JSON.stringify(rc))}
+const app=document.getElementById('app'),ttl=document.getElementById('ttl'),back=document.getElementById('back'),spk=document.getElementById('spk');
+// 뒤로가기: 하위 화면에 들어가면 기록을 하나 쌓아서 휴대폰 뒤로 버튼이 앱을 닫지 않고 목록으로 돌아가게 함
+let backFn=null,ignorePop=false,fromEv=0,view=null;
+function setBack(f){backFn=f;back.style.display=f?'':'none';const s=history.state&&history.state.sub;
+ if(f&&!s)history.pushState({sub:1},'');else if(!f&&s){ignorePop=true;history.back()}}
+addEventListener('popstate',()=>{if(ignorePop){ignorePop=false;return}if(backFn)backFn()});
+function setView(v){view=v;spk.style.display=v?'':'none'}
+// 끝부분이 1.5초 이상 화면에 보이면 읽음으로 표시
+let endObs=null;
+function watchEnd(el,fn){if(endObs)endObs.disconnect();endObs=null;if(!el||!('IntersectionObserver' in window))return;const v0=view;let t=null;
+ endObs=new IntersectionObserver(([x])=>{clearTimeout(t);if(x.isIntersecting)t=setTimeout(()=>{if(view===v0)fn()},1500)});endObs.observe(el)}
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function range(e){const f=e.p[0],l=e.p[e.p.length-1];const a=D.verses[f[0]][f[1]],b=D.verses[l[0]][l[2]-1];const s=NAMES[f[0]]+' '+a[0]+':'+a[1];if(f[0]===l[0]&&e.p.length===1)return s+'–'+(a[0]===b[0]?'':b[0]+':')+b[2];return s+' 외'}
+function home(){
+ setBack(null);ttl.textContent='연대순 성경';
+ const n=D.events.length,c=D.events.filter((_,i)=>done[i]).length;
+ let last=+(LS.get('last')||0);
+ let h=planCard()+`<div class="prog"><b>읽은 사건 ${c} / ${n}</b><div class="bar"><i style="width:${c/n*100}%"></i></div>
+ <button class="pri" onclick="openEv(${last})">이어 읽기: ${esc(D.events[last].t)}</button></div>`;
+ let eras=[];D.events.forEach((e,i)=>{let g=eras[eras.length-1];if(!g||g.n!==e.era){g={n:e.era,ids:[]};eras.push(g)}g.ids.push(i)});
+ const openEra=D.events[last].era;
+ for(const g of eras){const dn=g.ids.filter(i=>done[i]).length;
+  h+=`<details class="era" ${g.n===openEra?'open':''}><summary>${esc(g.n)}<span>${dn}/${g.ids.length}</span></summary>`;
+  for(const i of g.ids)h+=evRow(i,true)
+  h+='</details>'}
+ h+='<div class="prog" style="margin-top:18px"><b>🤝 한부모 가정과 함께해요</b><div class="refs" style="margin:2px 0 8px">한부모 여성의 창업을 돕는 \'희망가게\'를 운영하는 아름다운재단의 기부 페이지로 연결돼요. 이 앱은 기부금을 직접 받지 않아요.</div><a href="https://beautifulfund.org/joinbf/" target="_blank" rel="noopener"><button class="pri" style="width:100%">아름다운재단에 후원하기</button></a></div>';
+ h+='<p class="foot">본문: 개역한글판(저작권 보호기간 만료) · 소제목은 이 앱에서 새로 붙인 것입니다 · 연대 배치와 사건 제목은 시안이며 수정될 수 있습니다. 환산 금액은 어림값입니다.</p>';
+ app.innerHTML=h;
+ const el=fromEv&&document.getElementById('ev'+last);fromEv=0;// 읽던 사건 자리로 돌아감
+ if(el)el.scrollIntoView({block:'center'});else window.scrollTo(0,0)}
+function evRow(i,withId){const e=D.events[i];return `<div class="ev ${done[i]?'done':''}" ${withId?'id="ev'+i+'"':''} data-ev="${i}"><input type="checkbox" ${done[i]?'checked':''} onchange="tog(${i},this)"><a href="#" onclick="openEv(${i});return false">${esc(e.t)}<small>${esc(range(e))}</small></a></div>`}
+// 같은 사건이 플랜 카드와 목록에 함께 있으므로 둘 다 맞춤
+function tog(i,el){if(el.checked)done[i]=1;else delete done[i];save();document.querySelectorAll(`[data-ev="${i}"]`).forEach(r=>{r.classList.toggle('done',el.checked);r.querySelector('input').checked=el.checked})}
+// 읽기 플랜: 사건을 절 수 기준으로 날짜에 고르게 나눔 (사건마다 길이가 달라서 개수로 나누면 하루 분량이 들쭉날쭉함)
+let planDay=null,planDays=0;
+function planOf(){try{return JSON.parse(LS.get('plan')||'null')}catch(e){return null}}
+function buildPlan(days){if(planDays===days)return;const L=D.events.map(e=>e.p.reduce((s,[,a,b])=>s+b-a,0)),tot=L.reduce((a,b)=>a+b,0);let cum=0;
+ const n=L.length;let prev=-1;// 빈 날이 없게: 하루씩만 건너뛰고, 남은 사건 수가 남은 날 수보다 적어지지 않게 맞춤
+ planDay=L.map((l,i)=>{let d=Math.floor((cum+l/2)/tot*days);cum+=l;d=Math.min(d,prev+1,days-1);d=Math.max(d,prev,days-(n-i));prev=d;return d});planDays=days}
+function todayStr(){const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')}
+function dayNum(start){const [y,m,d]=start.split('-').map(Number);const s=new Date(y,m-1,d),n=new Date();n.setHours(0,0,0,0);return Math.round((n-s)/864e5)}
+function startPlan(days){LS.set('plan',JSON.stringify({days,start:todayStr()}));home()}
+function stopPlan(){if(confirm('플랜을 그만둘까요? 읽은 표시는 그대로 남아요.')){LS.set('plan','null');home()}}
+function planCard(){const p=planOf();
+ if(!p)return `<div class="prog"><b>📅 읽기 플랜</b><div class="refs" style="margin:2px 0 8px">연대순 757개 사건을 정한 기간에 나눠서 하루 분량씩 읽어요.</div><div class="row"><button onclick="startPlan(90)">90일</button><button onclick="startPlan(180)">180일</button><button onclick="startPlan(365)">1년</button></div></div>`;
+ buildPlan(p.days);const dn=dayNum(p.start),d=Math.max(0,Math.min(dn,p.days-1));
+ const ids=D.events.map((_,i)=>i),today=ids.filter(i=>planDay[i]===d),behind=ids.filter(i=>planDay[i]<d&&!done[i]);
+ let h=`<div class="prog"><b>📅 ${p.days}일 플랜 · ${dn+1}일째${dn>=p.days?' (기간 지남)':''}</b>`;
+ if(behind.length)h+=`<div class="refs" style="margin:2px 0">밀린 사건 ${behind.length}개 · <a href="#" style="color:var(--acc)" onclick="openEv(${behind[0]});return false">밀린 것부터 읽기</a></div>`;
+ h+=`<div class="sub" style="margin:8px 0 0">오늘 읽을 분량${today.length&&today.every(i=>done[i])?' ✓ 다 읽었어요':''}</div>`;
+ h+=today.length?`<div style="margin:0 -14px">${today.map(i=>evRow(i)).join('')}</div>`:'<div class="refs">오늘은 정해진 분량이 없어요.</div>';
+ return h+`<div style="text-align:right"><button style="font-size:12px;padding:4px 10px;margin-top:6px" onclick="stopPlan()">플랜 그만두기</button></div></div>`}
+function openEv(i){
+ LS.set('last',i);const e=D.events[i];setBack(()=>{fromEv=1;setTab('chrono')});setView({ev:i});ttl.textContent=e.t;
+ let h=`<h2>${esc(e.t)}</h2><div class="refs">${esc(range(e))}</div>`;
+ for(const [ab,s,t] of e.p){h+=`<div class="bk">${NAMES[ab]}</div>`;
+  for(let k=s;k<t;k++){const v=D.verses[ab][k];if(v[3])h+=`<div class="sec">${esc(v[3])}</div>`;
+   h+=vp(ab,v)}}
+ h+=`<label class="chk"><input type="checkbox" ${done[i]?'checked':''} onchange="tog2(${i},this)">읽었어요</label>`;
+ h+=`<div class="nav"><button ${i?'':'disabled'} onclick="openEv(${i-1})">← 이전</button><button class="pri" ${i<D.events.length-1?'':'disabled'} onclick="nextEv(${i})">다음 →</button></div>`;
+ if(e.n.length||e.u.length){h+='<div class="notes"><h3>📝 주석</h3>';
+  if(e.n.length){for(const x of e.n)h+=`<div class="n"><span class="r">${esc(x.r)}</span><b>${esc(x.k)}</b>${esc(x.x)}</div>`}
+  if(e.u.length){h+='<h3>단위·금액 환산 (현재 기준 어림)</h3>';
+   for(const x of e.u){const r=x.r.length>6?x.r.slice(0,6).join(', ')+' 외 '+(x.r.length-6)+'곳':x.r.join(', ');h+=`<div class="n"><span class="r">${esc(r)}</span><b>${esc(x.k)}</b>${esc(x.x)}</div>`}}
+  h+='</div>'}
+ app.innerHTML=h;app.classList.toggle('side',!!app.querySelector('.gls'));window.scrollTo(0,0);
+ watchEnd(app.querySelector('.chk'),()=>markEv(i));ttsAfterRender();swipeHint()}
+function markEv(i){done[i]=1;save();const cb=view&&view.ev===i&&app.querySelector('.chk input');if(cb)cb.checked=true}
+function tog2(i,el){if(el.checked)done[i]=1;else delete done[i];save()}
+function nextEv(i){done[i]=1;save();openEv(i+1)}
+back.onclick=()=>history.back();
+
+let hl={},curTab='chrono',sel=null;
+function loadHl(){try{hl=JSON.parse(LS.get('hl')||'{}')}catch(e){hl={}}}
+function saveHl(){LS.set('hl',JSON.stringify(hl))}
+function vk(ab,v){return ab+':'+v[0]+':'+v[1]}
+function vcls(ab,v){const h=hl[vk(ab,v)];if(!h)return '';return (h.c?'hl-'+h.c+' ':'')+(h.u?'ul':'')}
+function vp(ab,v,extra){const k=vk(ab,v);return `<div class="vr"><p class="v ${vcls(ab,v)}" data-k="${k}" onclick="pick(this)"><sup>${v[0]}:${v[1]}${v[2]>v[1]?'-'+v[2]:''}</sup>${esc(v[4])}</p>`+memoHtml(k)+glHtml(k)+'</div>'}
+// 풀이: 절 옆(폰은 절 아래)에 작은 글씨로 늘 보임. notes.json이 없으면 그냥 안 보임
+let GL={};
+function glHtml(k){const a=GL[k];return a?'<aside class="gls">'+a.map(([t,x])=>`<div class="gl">${t?`<b>${esc(t)}</b>`:''}${esc(x)}</div>`).join('')+'</aside>':''}
+function memoHtml(k){const m=hl[k]&&hl[k].m;return m?`<div class="memo">📝 ${esc(m)}</div>`:''}
+function refOf(k){const [ab,c,v]=k.split(':');return NAMES[ab]+' '+c+':'+v}
+const dlg=document.getElementById('dlg');
+function memoEdit(el){const k=el.dataset.k,cur=(hl[k]&&hl[k].m)||'';
+ dlg.innerHTML=`<b>${refOf(k)} 메모</b><textarea id="mt" placeholder="이 구절에 대한 생각을 적어 보세요"></textarea><div class="row"><button id="mc">취소</button>${cur?'<button id="md">삭제</button>':''}<button class="pri" id="ms">저장</button></div>`;
+ const ta=dlg.querySelector('#mt');ta.value=cur;
+ const fin=m=>{const h=hl[k]||{};if(m)h.m=m;else delete h.m;hl[k]=h;if(!h.c&&!h.u&&!h.m)delete hl[k];saveHl();
+  const old=el.nextElementSibling;if(old&&old.classList.contains('memo'))old.remove();el.insertAdjacentHTML('afterend',memoHtml(k));dlg.close()};
+ dlg.querySelector('#mc').onclick=()=>dlg.close();dlg.querySelector('#ms').onclick=()=>fin(ta.value.trim());
+ const d=dlg.querySelector('#md');if(d)d.onclick=()=>fin('');
+ dlg.showModal();ta.focus()}
+// 구절 이미지: 1080×1080 정사각형 (카톡·인스타에 그대로 올라가는 크기)
+const THEMES=[['#7a4b2a','#2b1a10','#fff'],['#2e5e4e','#0f2a22','#fff'],['#f6ecdb','#e2cfae','#3a2a1c'],['#2a3a5c','#0d1426','#fff'],['#b55d5d','#4a1f2a','#fff']];
+function wrapText(g,t,w){const out=[];let line='';
+ for(const word of t.split(' ')){const tl=line?line+' '+word:word;if(g.measureText(tl).width>w&&line){out.push(line);line=word}else line=tl}
+ if(line)out.push(line);
+ return out.flatMap(l=>{if(g.measureText(l).width<=w)return [l];const r=[];let s='';for(const ch of l){if(g.measureText(s+ch).width>w){r.push(s);s=ch}else s+=ch}return s?[...r,s]:r})}
+function imgMake(k,ti){const [ab,c,vn]=k.split(':'),v=D.verses[ab].find(x=>x[0]==c&&x[1]==vn),[a,b,fg]=THEMES[ti];
+ const cv=document.createElement('canvas');cv.width=cv.height=1080;cv.id='cv';const g=cv.getContext('2d');
+ const gr=g.createLinearGradient(0,0,1080,1080);gr.addColorStop(0,a);gr.addColorStop(1,b);g.fillStyle=gr;g.fillRect(0,0,1080,1080);
+ const F='"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';let size=66,lines;
+ for(;size>32;size-=4){g.font=`600 ${size}px ${F}`;lines=wrapText(g,v[4],860);if(lines.length*size*1.55<=660)break}
+ const lh=size*1.55,top=500-(lines.length-1)*lh/2;g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';
+ lines.forEach((l,i)=>g.fillText(l,540,top+i*lh));
+ g.globalAlpha=.85;g.font=`500 40px ${F}`;g.fillText(refOf(k)+(v[2]>v[1]?'-'+v[2]:''),540,top+(lines.length-1)*lh+lh/2+70);
+ g.globalAlpha=.55;g.font=`400 28px ${F}`;g.fillText('연대순 성경 · 개역한글',540,1025);g.globalAlpha=1;return cv}
+function imgView(k){let ti=(+LS.get('theme')||0)%THEMES.length;
+ dlg.innerHTML=`<b>구절 이미지</b><canvas id="cv"></canvas><div class="row"><button id="it">배경 바꾸기</button><button class="pri" id="is">공유·저장</button><button id="ic">닫기</button></div>`;
+ const draw=()=>dlg.querySelector('#cv').replaceWith(imgMake(k,ti));draw();
+ dlg.querySelector('#it').onclick=()=>{ti=(ti+1)%THEMES.length;LS.set('theme',ti);draw()};
+ dlg.querySelector('#ic').onclick=()=>dlg.close();
+ dlg.querySelector('#is').onclick=()=>dlg.querySelector('#cv').toBlob(async b=>{const name=refOf(k).replace(/[ :]/g,'_')+'.png',f=new File([b],name,{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)},'image/png');
+ dlg.showModal()}
+function pick(el){sel=el;const b=document.getElementById('bar2');b.style.display='flex'}
+document.getElementById('bar2').onclick=ev=>{const c=ev.target.dataset.c;if(!c||!sel)return;const b=document.getElementById('bar2');
+ if(c==='close'){b.style.display='none';sel=null;return}
+ if(c==='tts'){const i=ttsEls().indexOf(sel);b.style.display='none';sel=null;ttsStart(Math.max(0,i));return}
+ const k=sel.dataset.k;const h=hl[k]||{};
+ if(c==='memo'||c==='img'){const s=sel;b.style.display='none';sel=null;c==='memo'?memoEdit(s):imgView(s.dataset.k);return}
+ if(c==='x'){delete h.c;delete h.u;hl[k]=h}else if(c==='u'){h.u=!h.u;hl[k]=h}else{h.c=(h.c===c?'':c);hl[k]=h}
+ if(hl[k]&&!hl[k].c&&!hl[k].u&&!hl[k].m)delete hl[k];saveHl();
+ const [ab,ch,vv]=k.split(':');const v=D.verses[ab].find(x=>x[0]==ch&&x[1]==vv);
+ sel.className='v '+vcls(ab,v)}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+function setTab(t){curTab=t;document.getElementById('bar2').style.display='none';sel=null;ttsStop();setView(null);watchEnd(null);
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ ({chrono:home,bible:books,search:searchView,marks:marksView,pray:prayView})[t]()}
+// 전통(옛) 번역문: 오래 전부터 공유되어 온 공적 영역 문구
+const PRAYERS=[['주기도문','하늘에 계신 우리 아버지여, 이름이 거룩히 여김을 받으시오며, 나라이 임하옵시며, 뜻이 하늘에서 이룬 것 같이 땅에서도 이루어지이다. 오늘날 우리에게 일용할 양식을 주옵시고, 우리가 우리에게 죄 지은 자를 사하여 준 것 같이 우리 죄를 사하여 주옵시고, 우리를 시험에 들게 하지 마옵시고, 다만 악에서 구하옵소서. 대개 나라와 권세와 영광이 아버지께 영원히 있사옵나이다. 아멘.','마 6:9'],
+['사도신경','전능하사 천지를 만드신 하나님 아버지를 내가 믿사오며, 그 외아들 우리 주 예수 그리스도를 믿사오니, 이는 성령으로 잉태하사 동정녀 마리아에게 나시고, 본디오 빌라도에게 고난을 받으사, 십자가에 못 박혀 죽으시고, 장사한 지 사흘 만에 죽은 자 가운데서 다시 살아나시며, 하늘에 오르사, 전능하신 하나님 우편에 앉아 계시다가, 저리로서 산 자와 죽은 자를 심판하러 오시리라. 성령을 믿사오며, 거룩한 공회와, 성도가 서로 교통하는 것과, 죄를 사하여 주시는 것과, 몸이 다시 사는 것과, 영원히 사는 것을 믿사옵나이다. 아멘.','']];
+function prayView(){setBack(null);ttl.textContent='기도문';
+ app.innerHTML=PRAYERS.map(([t,x,r])=>`<h2>${t}</h2><p class="v" style="cursor:auto">${x}</p>`+(r?`<p class="foot" style="margin-top:4px">성경 본문: <a href="#" onclick="chap('마',6,9);return false">마태복음 6:9–13</a></p>`:'')).join('<br>')+'<p class="foot">전통적으로 써 온 옛 번역문입니다.</p>';window.scrollTo(0,0)}
+const OT=D=>BOOKS.slice(0,39),NT=D=>BOOKS.slice(39);
+function books(){setBack(null);ttl.textContent='성경';
+ let h='<div class="sub">구약</div><div class="grid">'+BOOKS.slice(0,39).map(a=>`<button onclick="chapters('${a}')">${a}</button>`).join('')+'</div><div class="sub">신약</div><div class="grid">'+BOOKS.slice(39).map(a=>`<button onclick="chapters('${a}')">${a}</button>`).join('')+'</div><p class="foot">권을 누르면 장을 고를 수 있어요. 성경 순서(창세기→계시록)로 읽는 화면입니다.</p>';
+ app.innerHTML=h;window.scrollTo(0,0)}
+function chapters(ab){setBack(()=>setTab('bible'));ttsStop();setView(null);watchEnd(null);ttl.textContent=NAMES[ab];
+ const n=Math.max(...D.verses[ab].map(v=>v[0]));let h=`<h2>${NAMES[ab]}</h2><div class="grid">`;
+ for(let c=1;c<=n;c++)h+=`<button class="${rc[ab+':'+c]?'rd':''}" onclick="chap('${ab}',${c})">${c}</button>`;app.innerHTML=h+'</div><p class="foot">초록 글자는 끝까지 읽은 장이에요.</p>';window.scrollTo(0,0)}
+function chap(ab,c,vnum){setBack(()=>chapters(ab));setView({ab,c});ttl.textContent=NAMES[ab]+' '+c+'장';
+ const vs=D.verses[ab].filter(v=>v[0]===c);const n=Math.max(...D.verses[ab].map(v=>v[0]));
+ let h=`<h2>${NAMES[ab]} ${c}장</h2>`;
+ for(const v of vs){if(v[3])h+=`<div class="sec">${esc(v[3])}</div>`;h+=vp(ab,v)}
+ const notes=[];for(const e of D.events)for(const x of e.n){const m=x.r.match(/^(\S+) (\d+):/);if(m&&m[1]===ab&&+m[2]===c)notes.push(x)}
+ if(notes.length){h+='<div class="notes"><h3>📝 주석</h3>';for(const x of notes)h+=`<div class="n"><span class="r">${esc(x.r)}</span><b>${esc(x.k)}</b>${esc(x.x)}</div>`;h+='</div>'}
+ h+=`<div class="nav"><button ${c>1?'':'disabled'} onclick="chap('${ab}',${c-1})">← 이전 장</button><button class="pri" ${c<n?'':'disabled'} onclick="chap('${ab}',${c+1})">다음 장 →</button></div>`;
+ app.innerHTML=h;app.classList.toggle('side',!!app.querySelector('.gls'));window.scrollTo(0,0);
+ watchEnd(app.querySelector('.nav'),()=>{rc[ab+':'+c]=1;save()});ttsAfterRender();
+ if(vnum){const el=document.querySelector(`[data-k="${ab}:${c}:${vnum}"]`);if(el){el.scrollIntoView({block:'center'});el.style.outline='2px solid var(--acc)'}}}
+function searchView(){setBack(null);ttl.textContent='검색';
+ app.innerHTML='<input class="q" id="q" placeholder="단어를 입력하세요 (예: 사랑, 달란트)" autocomplete="off"><div id="res"></div>';
+ const q=document.getElementById('q');q.value=LS.get('q')||'';q.oninput=()=>runSearch(q.value);runSearch(q.value)}
+function runSearch(t){t=t.trim();LS.set('q',t);const r=document.getElementById('res');if(t.length<2){r.innerHTML='<p class="foot">두 글자 이상 입력하세요.</p>';return}
+ const out=[];let total=0;
+ for(const ab of BOOKS)for(const v of D.verses[ab]){if(v[4].includes(t)){total++;if(out.length<80)out.push([ab,v])}}
+ let h=`<p class="foot">${total}개 구절${total>80?' (앞 80개만 표시)':''}</p>`;
+ const re=new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g');
+ for(const [ab,v] of out)h+=`<div class="res" onclick="chap('${ab}',${v[0]},${v[1]})"><b>${NAMES[ab]} ${v[0]}:${v[1]}</b>${esc(v[4]).replace(re,m=>'<mark>'+m+'</mark>')}</div>`;
+ r.innerHTML=h}
+function marksView(){setBack(null);ttl.textContent='내 표시';
+ const ks=Object.keys(hl);if(!ks.length){app.innerHTML='<p class="foot">아직 표시한 구절이 없어요. 본문의 절을 눌러 형광펜·밑줄·메모를 남겨 보세요.</p>';return}
+ ks.sort((a,b)=>{const [x,c1,v1]=a.split(':'),[y,c2,v2]=b.split(':');return BOOKS.indexOf(x)-BOOKS.indexOf(y)||c1-c2||v1-v2});
+ let h=`<p class="foot">${ks.length}개 구절</p>`;
+ for(const k of ks){const [ab,c,vv]=k.split(':');const v=D.verses[ab].find(x=>x[0]==c&&x[1]==vv);if(!v)continue;
+  h+=`<div class="res" onclick="chap('${ab}',${c},${vv})"><b>${NAMES[ab]} ${c}:${vv}</b><span class="${vcls(ab,v)}">${esc(v[4])}</span>${memoHtml(k)}</div>`}
+ app.innerHTML=h;window.scrollTo(0,0)}
+
+// 읽어주기: 휴대폰에 들어 있는 음성(무료·오프라인). 크롬은 긴 글을 한 번에 읽다 멈추는 버그가 있어 절마다 끊어 읽음
+const SS=window.speechSynthesis;const T={on:false,paused:false,i:0,tok:0,cont:false,lock:null};let koVoice=null;
+const tts=document.getElementById('tts'),tp=document.getElementById('tp'),tr=document.getElementById('tr'),tinfo=document.getElementById('tinfo');
+function pickVoice(){const vs=SS?SS.getVoices():[];koVoice=vs.find(v=>/^ko/i.test(v.lang)&&/google/i.test(v.name))||vs.find(v=>/^ko/i.test(v.lang))||null}
+if(SS){pickVoice();SS.onvoiceschanged=pickVoice}
+tr.value=LS.get('rate')||'1';
+tr.onchange=()=>{LS.set('rate',tr.value);if(T.on)ttsSpeak()};
+function ttsEls(){return [...app.querySelectorAll('.v[data-k]')]}
+function wake(on){try{if(on&&!T.lock&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>T.lock=l).catch(()=>{});if(!on&&T.lock){T.lock.release();T.lock=null}}catch(e){}}
+function ttsStart(i){if(!SS){alert('이 기기에서는 읽어주기를 쓸 수 없어요.');return}
+ if(!koVoice)pickVoice();if(!koVoice&&!LS.get('novoice')){LS.set('novoice','1');alert('한국어 음성이 없으면 소리가 안 나올 수 있어요. 휴대폰 설정 > 텍스트 음성 변환에서 한국어를 설치해 주세요.')}
+ T.on=true;T.paused=false;T.i=i||0;document.body.classList.add('playing');tp.textContent='⏸';wake(true);ttsSpeak()}
+function ttsSpeak(){SS.cancel();const tok=++T.tok,els=ttsEls();
+ app.querySelectorAll('.speaking').forEach(e=>e.classList.remove('speaking'));
+ if(T.i>=els.length){ttsDone();return}
+ const el=els[T.i],[ab,c,v]=el.dataset.k.split(':');el.classList.add('speaking');el.scrollIntoView({block:'center',behavior:'smooth'});
+ tinfo.textContent=NAMES[ab]+' '+c+':'+v;
+ const u=new SpeechSynthesisUtterance(el.lastChild.textContent);u.lang='ko-KR';if(koVoice)u.voice=koVoice;u.rate=+tr.value;
+ let fin=false;const next=()=>{if(fin||tok!==T.tok||!T.on)return;fin=true;T.i++;ttsSpeak()};
+ u.onend=next;u.onerror=next;SS.speak(u)}
+// 한 사건(장)을 다 읽으면 읽음 표시하고 다음으로 이어서 읽음
+function ttsDone(){const v=view;if(!v){ttsStop();return}
+ if(v.ev!=null){markEv(v.ev);if(v.ev<D.events.length-1){T.cont=true;openEv(v.ev+1);return}}
+ else{rc[v.ab+':'+v.c]=1;save();const n=Math.max(...D.verses[v.ab].map(x=>x[0]));if(v.c<n){T.cont=true;chap(v.ab,v.c+1);return}}
+ ttsStop()}
+function ttsAfterRender(){if(T.cont){T.cont=false;T.i=0;setTimeout(()=>{if(T.on)ttsSpeak()},400)}else ttsStop()}
+function ttsStop(){T.on=false;T.paused=false;T.tok++;if(SS)SS.cancel();app.querySelectorAll('.speaking').forEach(e=>e.classList.remove('speaking'));document.body.classList.remove('playing');wake(false)}
+tp.onclick=()=>{if(T.on){T.on=false;T.paused=true;T.tok++;SS.cancel();tp.textContent='▶'}else{T.on=true;T.paused=false;tp.textContent='⏸';ttsSpeak()}};
+document.getElementById('tx').onclick=ttsStop;
+spk.onclick=()=>{if(T.on||T.paused)ttsStop();else ttsStart(0)};
+
+// 좌우로 밀기: 읽는 화면(사건·장)에서 왼쪽으로 밀면 다음, 오른쪽으로 밀면 이전. 화면 가장자리는 휴대폰 뒤로 제스처라 뺌
+const toastEl=document.getElementById('toast');let toastT=null;
+function toast(m){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('on'),1800)}
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let sw=null,flipping=0;
+app.addEventListener('touchstart',e=>{const t=e.touches[0];sw=view&&e.touches.length===1&&t.clientX>24&&t.clientX<innerWidth-24&&!dlg.open?{x:t.clientX,y:t.clientY,t:Date.now()}:null},{passive:true});
+app.addEventListener('touchend',e=>{if(!sw)return;const t=e.changedTouches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y,dt=Date.now()-sw.t;sw=null;
+ if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.7||dt>800||String(getSelection()))return;flip(dx<0?1:-1)},{passive:true});
+function flip(d){const v=view;if(!v)return;let go;
+ if(v.ev!=null){const j=v.ev+d;if(j<0||j>=D.events.length){toast(d>0?'마지막 사건이에요':'첫 사건이에요');return}go=()=>d>0?nextEv(v.ev):openEv(j)}
+ else{const n=Math.max(...D.verses[v.ab].map(x=>x[0])),c=v.c+d;if(c<1||c>n){toast(d>0?'마지막 장이에요':'첫 장이에요');return}go=()=>chap(v.ab,c)}
+ document.getElementById('bar2').style.display='none';sel=null;
+ if(flipping||calm||!app.animate){if(!flipping)go();return}flipping=1;// 화면이 숨겨지면 애니메이션 끝 알림이 안 와서 시간으로 넘김
+ app.animate([{transform:'none',opacity:1},{transform:`translateX(${-d*48}px)`,opacity:0}],{duration:130,easing:'ease-in',fill:'forwards'});
+ setTimeout(()=>{go();app.getAnimations().forEach(x=>x.cancel());app.animate([{transform:`translateX(${d*48}px)`,opacity:0},{transform:'none',opacity:1}],{duration:180,easing:'ease-out'});flipping=0},130)}
+function swipeHint(){if(LS.get('swipeHint'))return;LS.set('swipeHint','1');setTimeout(()=>toast('옆으로 밀면 다음·이전으로 넘어가요'),600)}
+
+// 시작 화면: 매번 잠깐 '두둥' 띄우고, 설명 한 장은 "일주일간 보지 않기"를 누르기 전까지 보여 줌
+(function intro(){const el=document.getElementById('intro');let shown=false;
+ const close=()=>{el.classList.add('hide');setTimeout(()=>el.remove(),400)};
+ const guide=()=>{if(shown)return;shown=true;
+  if(+(LS.get('introHideUntil')||0)>Date.now()){close();return}
+  el.innerHTML=`<div class="guide"><h2>📖 이렇게 읽어요</h2><ul>
+  <li><span>⏳</span><div>성경 757개 사건을 <b>일어난 순서대로</b> 읽어요.</div></li>
+  <li><span>👉</span><div>읽는 화면에서 <b>옆으로 밀면</b> 다음·이전으로 넘어가요.</div></li>
+  <li><span>💡</span><div>절 밑의 <b>작은 상자</b>는 그 절을 더 깊이 읽는 풀이예요.</div></li>
+  <li><span>🖍️</span><div>절을 누르면 <b>형광펜·밑줄·메모·이미지·듣기</b>를 쓸 수 있어요.</div></li>
+  <li><span>📅</span><div>첫 화면에서 <b>90일·180일·1년</b> 읽기 플랜을 시작해 보세요.</div></li></ul>
+  <label><input type="checkbox" id="ig"> 일주일간 보지 않기</label><button class="pri" id="ib">시작하기</button></div>`;
+  el.querySelector('#ib').onclick=()=>{if(el.querySelector('#ig').checked)LS.set('introHideUntil',Date.now()+7*864e5);close()}};
+ setTimeout(guide,2400);el.addEventListener('click',e=>{if(!shown)guide()})})();
+
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+Promise.all([fetch('data.json').then(r=>r.json()),fetch('notes.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([d,g])=>{D=d;GL=g;load();loadHl();home()}).catch(e=>{app.textContent='데이터를 불러오지 못했어요.'});
+</script>
+</body>
+</html>
