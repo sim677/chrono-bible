@@ -15,6 +15,11 @@
 <style>
 :root{--bg:#faf7f2;--card:#fff;--ink:#2b2622;--mute:#8a7f74;--acc:#7a4b2a;--line:#e8e0d4;--ok:#3f7d4e}
 @media (prefers-color-scheme:dark){:root{--bg:#1b1815;--card:#26211d;--ink:#eee7de;--mute:#a1968a;--acc:#e0a878;--line:#3a332d;--ok:#7dc08c}}
+/* 색 테마: 기본(폰 설정 따라감)·화이트·블랙·블루. html data-t 로 고름 */
+:root[data-t=white]{--bg:#ffffff;--card:#f6f6f7;--ink:#1d1d1f;--mute:#6e6e73;--acc:#7a4b2a;--line:#e3e3e6;--ok:#2f7d45}
+:root[data-t=black]{--bg:#000000;--card:#141414;--ink:#ececec;--mute:#9a9a9a;--acc:#e0a878;--line:#2a2a2a;--ok:#7dc08c}
+:root[data-t=blue]{--bg:#0f1b2d;--card:#172840;--ink:#e6eef8;--mute:#93a6bf;--acc:#6fb3ff;--line:#26405f;--ok:#7dd3a8}
+#thm{padding:6px 10px;font-size:13px}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;line-height:1.7;padding-bottom:env(safe-area-inset-bottom)}
 header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px;z-index:5;display:flex;align-items:center;gap:10px}
@@ -113,7 +118,7 @@ header button{display:flex;align-items:center;gap:6px;border-radius:999px}
 </head>
 <body>
 <div id="intro"><img src="icon-512.png" alt=""><h1>연대순 성경</h1><p>말씀 따라, 연대순으로</p><small>창세기부터 요한계시록까지 일어난 순서대로</small></div>
-<header><button id="back" style="display:none" aria-label="뒤로"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 id="ttl">연대순 성경</h1><button id="spk" style="display:none" aria-label="읽어주기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3l4.5-4v13L7 14.5H4z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M15 9.2a4 4 0 0 1 0 5.6M17.8 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>듣기</button></header>
+<header><button id="back" style="display:none" aria-label="뒤로"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 id="ttl">연대순 성경</h1><button id="thm" aria-label="색 바꾸기">🎨</button><button id="spk" style="display:none" aria-label="읽어주기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3l4.5-4v13L7 14.5H4z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M15 9.2a4 4 0 0 1 0 5.6M17.8 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>듣기</button></header>
 <div class="wrap" id="app">불러오는 중…</div>
 <div class="tts" id="tts"><button id="tp" aria-label="일시정지">⏸</button><span id="tinfo"></span><select id="tr" aria-label="읽는 속도"><option value="0.8">0.8배</option><option value="1">1배</option><option value="1.2">1.2배</option><option value="1.5">1.5배</option></select><button id="tx" aria-label="그만 듣기">✕</button></div>
 <dialog id="dlg"></dialog><div class="toast" id="toast"></div>
@@ -124,6 +129,12 @@ const NAMES={창:'창세기',출:'출애굽기',레:'레위기',민:'민수기',
 const BOOKS=Object.keys(NAMES);
 let D,done={},mem={};
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return mem[k]||null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}}};
+// 색 테마: 🎨 누를 때마다 기본→화이트→블랙→블루
+const TH=[['','기본'],['white','화이트'],['black','블랙'],['blue','블루']],THC={white:'#ffffff',black:'#000000',blue:'#0f1b2d'};
+function setTh(i,say){const [k,n]=TH[i];if(k)document.documentElement.dataset.t=k;else delete document.documentElement.dataset.t;
+ document.querySelector('meta[name=theme-color]').content=THC[k]||'#7a4b2a';LS.set('uiTheme',i);if(say)toast(n+' 테마')}
+setTh((+LS.get('uiTheme')||0)%TH.length);
+document.getElementById('thm').onclick=()=>setTh(((+LS.get('uiTheme')||0)+1)%TH.length,1);
 let rc={};// 성경 탭에서 읽은 장
 function load(){try{done=JSON.parse(LS.get('done')||'{}')}catch(e){done={}}try{rc=JSON.parse(LS.get('rc')||'{}')}catch(e){rc={}}}
 function save(){LS.set('done',JSON.stringify(done));LS.set('rc',JSON.stringify(rc))}
