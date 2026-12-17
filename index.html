@@ -115,6 +115,33 @@ header button{display:flex;align-items:center;gap:6px;border-radius:999px}
 .vb>.gls{margin:8px 0 0}
 .gl{font-size:calc(var(--vf)*.85);line-height:1.75;word-break:keep-all;overflow-wrap:anywhere;color:color-mix(in srgb,var(--acc) 55%,var(--mute));margin:0 0 4px}
 .gl b{color:var(--acc);font-weight:700;margin-right:5px}
+/* 성경 선택 창: 제목(마태복음 28장 ▾)을 누르면 성경→장→절 차례로 고름 */
+#ttl.pk{cursor:pointer}#ttl.pk::after{content:' ▾';font-size:.8em;color:var(--mute)}
+#pk{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column}
+#pk[hidden]{display:none}
+#pk .ph{display:flex;align-items:center;padding:12px 14px 6px;padding-top:calc(12px + env(safe-area-inset-top))}
+#pk .ph b{flex:1;font-size:19px}
+#pk .ph button{border:0;background:none;font-size:22px;padding:4px 8px;color:var(--ink)}
+#pk .pt{display:flex;border-bottom:1px solid var(--line)}
+#pk .pt button{flex:1;border:0;border-radius:0;background:none;padding:12px 4px;font-size:16px;color:var(--mute);border-bottom:3px solid transparent}
+#pk .pt button.on{color:var(--acc);border-bottom-color:var(--acc);font-weight:700}
+#pk .pt button:disabled{opacity:.35}
+#pk .pb{flex:1;overflow-y:auto;padding:14px 14px calc(20px + env(safe-area-inset-bottom))}
+#pk .seg{display:flex;margin:0 0 14px}
+#pk .seg button{flex:1;border-radius:0;padding:11px;font-size:16px}
+#pk .seg button:first-child{border-radius:10px 0 0 10px}#pk .seg button:last-child{border-radius:0 10px 10px 0}
+#pk .seg button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+#pk .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#pk .g5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+#pk .g3 button{padding:14px 2px;font-size:15px;word-break:keep-all}
+#pk .g5 button{padding:13px 0;font-size:16px}
+#pk button.cur{background:color-mix(in srgb,var(--acc) 30%,var(--card));border-color:var(--acc);font-weight:700}
+#pk .rows button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:13px 14px;margin:0 0 8px;font-size:16px;line-height:1.4;word-break:keep-all}
+#pk .rows button span{flex:1}
+#pk .rows small{display:block;color:var(--mute);font-size:13px;font-weight:400}
+#pk .rows i{font-style:normal;color:var(--mute);font-size:13px;white-space:nowrap}
+#pk .rows i.ok{color:var(--ok);font-weight:700}
+#pk .hint{color:var(--mute);font-size:14px;margin:0 0 10px}
 /* 시작 화면(두둥) + 설명 한 장 */
 #intro{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 40%,#c98a5a,#5c3218);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff8ee;transition:opacity .35s}
 #intro.hide{opacity:0;pointer-events:none}
@@ -135,6 +162,7 @@ header button{display:flex;align-items:center;gap:6px;border-radius:999px}
 </style>
 </head>
 <body>
+<div id="pk" hidden><div class="ph"><b id="pkt">성경 선택</b><button onclick="pkClose()" aria-label="닫기">✕</button></div><div class="pt" id="pkn"></div><div class="pb" id="pkb"></div></div>
 <div id="intro"><img src="icon-512.png" alt=""><h1>연대순 성경</h1><p>말씀 따라, 연대순으로</p><small>창세기부터 요한계시록까지 일어난 순서대로</small></div>
 <header><button id="back" style="display:none" aria-label="뒤로"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 id="ttl">연대순 성경</h1><button id="fsz" aria-label="글자 크기">가</button><button id="thm" aria-label="색 바꾸기">🎨</button><button id="spk" style="display:none" aria-label="읽어주기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3l4.5-4v13L7 14.5H4z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M15 9.2a4 4 0 0 1 0 5.6M17.8 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>듣기</button></header>
 <div class="wrap" id="app">불러오는 중…</div>
@@ -166,7 +194,37 @@ let backFn=null,ignorePop=false,fromEv=0,view=null;
 function setBack(f){backFn=f;back.style.display=f?'':'none';const s=history.state&&history.state.sub;
  if(f&&!s)history.pushState({sub:1},'');else if(!f&&s){ignorePop=true;history.back()}}
 addEventListener('popstate',()=>{if(ignorePop){ignorePop=false;return}if(backFn)backFn()});
-function setView(v){view=v;spk.style.display=v?'':'none'}
+function setView(v){view=v;spk.style.display=v?'':'none';ttl.classList.toggle('pk',!!v);LS.set('lastView',v?JSON.stringify(v):'');LS.set('lastY','0')}
+// 스크롤 위치도 기억해서 다시 켜면 읽던 자리로
+let syT;addEventListener('scroll',()=>{clearTimeout(syT);syT=setTimeout(()=>{if(view)LS.set('lastY',String(Math.round(scrollY)))},300)},{passive:true});
+addEventListener('visibilitychange',()=>{if(document.hidden&&view)LS.set('lastY',String(Math.round(scrollY)))});
+// 성경 선택 창
+let PK={ab:'창',c:1,s:'b',nt:0,era:null,ev:-1};
+const ERAS=()=>{const o=[];D.events.forEach((e,i)=>{let g=o[o.length-1];if(!g||g.n!==e.era)o.push(g={n:e.era,a:[]});g.a.push(i)});return o};
+function pkOpen(){if(!(view&&view.ab)&&curTab!=='bible'){const i=view&&view.ev!=null?view.ev:+(LS.get('last')||0);PK.ev=view&&view.ev!=null?i:-1;PK.era=(D.events[i]||D.events[0]).era;
+ document.getElementById('pk').hidden=false;pkTab(PK.ev>=0?'ev':'era');return}
+ const v=view&&view.ab?view:null;PK.ab=v?v.ab:PK.ab||'창';PK.c=v?v.c:0;PK.nt=BOOKS.indexOf(PK.ab)>=39?1:0;
+ document.getElementById('pk').hidden=false;pkTab('b')}
+function pkClose(){document.getElementById('pk').hidden=true}
+function pkTab(s){if(s==='v'&&!PK.c)return;PK.s=s;const chrono=s==='era'||s==='ev';
+ document.getElementById('pkt').textContent=chrono?'사건 선택':'성경 선택';
+ document.getElementById('pkn').innerHTML=(chrono?[['era','시대'],['ev','사건']]:[['b','성경'],['c','장'],['v','절']]).map(([k,n])=>`<button class="${k===s?'on':''}" ${k==='v'&&!PK.c?'disabled':''} onclick="pkTab('${k}')">${n}</button>`).join('');
+ const el=document.getElementById('pkb');let h='';
+ if(s==='era'){h='<div class="rows">'+ERAS().map((g,k)=>{const d=g.a.filter(i=>done[i]).length;return `<button class="${g.n===PK.era?'cur':''}" onclick="PK.era=ERAS()[${k}].n;pkTab('ev')"><span>${esc(g.n)}<small>${esc(D.events[g.a[0]].t)} ~</small></span><i class="${d===g.a.length?'ok':''}">${d}/${g.a.length}</i></button>`}).join('')+'</div>'}
+ else if(s==='ev'){const g=ERAS().find(x=>x.n===PK.era)||ERAS()[0];h=`<p class="hint">${esc(g.n)}</p><div class="rows">`+g.a.map(i=>`<button class="${i===PK.ev?'cur':''}" onclick="pkEv(${i})"><span>${esc(D.events[i].t)}<small>${esc(range(D.events[i]))}</small></span><i class="${done[i]?'ok':''}">${done[i]?'✓':i+1}</i></button>`).join('')+'</div>'}
+ else if(s==='b'){h=`<div class="seg"><button class="${PK.nt?'':'on'}" onclick="PK.nt=0;pkTab('b')">구약</button><button class="${PK.nt?'on':''}" onclick="PK.nt=1;pkTab('b')">신약</button></div><div class="g3">`+
+  (PK.nt?BOOKS.slice(39):BOOKS.slice(0,39)).map(a=>`<button class="${a===PK.ab?'cur':''}" onclick="PK.ab='${a}';PK.c=0;pkTab('c')">${NAMES[a]}</button>`).join('')+'</div>'}
+ else if(s==='c'){const n=Math.max(...D.verses[PK.ab].map(v=>v[0]));h=`<p class="hint">${NAMES[PK.ab]}</p><div class="g5">`;
+  for(let c=1;c<=n;c++)h+=`<button class="${c===PK.c?'cur':''}" onclick="PK.c=${c};pkTab('v')">${c}</button>`;h+='</div>'}
+ else{const vs=D.verses[PK.ab].filter(v=>v[0]===PK.c);h=`<p class="hint">${NAMES[PK.ab]} ${PK.c}장 · 절을 누르면 그 자리로 가요</p><div class="g5">`;
+  for(const v of vs)h+=`<button onclick="pkGo(${v[1]})">${v[1]}</button>`;h+='</div>'}
+ el.innerHTML=h;el.scrollTop=0;const cur=el.querySelector('.cur');if(cur)cur.scrollIntoView({block:'center'})}
+function pkEv(i){pkClose();if(curTab!=='chrono')setTab('chrono');openEv(i)}
+function pkGo(vn){pkClose();if(curTab!=='bible')setTab('bible');chap(PK.ab,PK.c,vn>1?vn:0)}
+ttl.addEventListener('click',()=>{if(ttl.classList.contains('pk'))pkOpen()});
+function resume(){let v;try{v=JSON.parse(LS.get('lastView')||'null')}catch(e){}if(!v)return;const y=+(LS.get('lastY')||0);
+ try{if(v.ev!=null&&D.events[v.ev])openEv(v.ev);else if(v.ab&&D.verses[v.ab]){setTab('bible');chap(v.ab,v.c)}else return}catch(e){return}
+ LS.set('lastY',String(y));setTimeout(()=>scrollTo(0,y),80)}
 // 끝부분이 1.5초 이상 화면에 보이면 읽음으로 표시
 let endObs=null;
 function watchEnd(el,fn){if(endObs)endObs.disconnect();endObs=null;if(!el||!('IntersectionObserver' in window))return;const v0=view;let t=null;
@@ -174,7 +232,7 @@ function watchEnd(el,fn){if(endObs)endObs.disconnect();endObs=null;if(!el||!('In
 function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
 function range(e){const f=e.p[0],l=e.p[e.p.length-1];const a=D.verses[f[0]][f[1]],b=D.verses[l[0]][l[2]-1];const s=NAMES[f[0]]+' '+a[0]+':'+a[1];if(f[0]===l[0]&&e.p.length===1)return s+'–'+(a[0]===b[0]?'':b[0]+':')+b[2];return s+' 외'}
 function home(){
- setBack(null);ttl.textContent='연대순 성경';
+ setBack(null);ttl.textContent='연대순 성경';ttl.classList.add('pk');
  const n=D.events.length,c=D.events.filter((_,i)=>done[i]).length;
  let last=+(LS.get('last')||0);
  let h=planCard()+`<div class="prog"><b>읽은 사건 ${c} / ${n}</b><div class="bar"><i style="width:${c/n*100}%"></i></div>
@@ -296,10 +354,10 @@ const PRAYERS=[['주기도문','하늘에 계신 우리 아버지여, 이름이 
 function prayView(){setBack(null);ttl.textContent='기도문';
  app.innerHTML=PRAYERS.map(([t,x,r])=>`<h2>${t}</h2><p class="v" style="cursor:auto">${x}</p>`+(r?`<p class="foot" style="margin-top:4px">성경 본문: <a href="#" onclick="chap('마',6,9);return false">마태복음 6:9–13</a></p>`:'')).join('<br>')+'<p class="foot">전통적으로 써 온 옛 번역문입니다.</p>';window.scrollTo(0,0)}
 const OT=D=>BOOKS.slice(0,39),NT=D=>BOOKS.slice(39);
-function books(){setBack(null);ttl.textContent='성경';
+function books(){setBack(null);ttl.textContent='성경';ttl.classList.add('pk');
  let h='<div class="sub">구약</div><div class="grid">'+BOOKS.slice(0,39).map(a=>`<button onclick="chapters('${a}')">${a}</button>`).join('')+'</div><div class="sub">신약</div><div class="grid">'+BOOKS.slice(39).map(a=>`<button onclick="chapters('${a}')">${a}</button>`).join('')+'</div><p class="foot">권을 누르면 장을 고를 수 있어요. 성경 순서(창세기→계시록)로 읽는 화면입니다.</p>';
  app.innerHTML=h;window.scrollTo(0,0)}
-function chapters(ab){setBack(()=>setTab('bible'));ttsStop();setView(null);watchEnd(null);ttl.textContent=NAMES[ab];
+function chapters(ab){setBack(()=>setTab('bible'));ttsStop();setView(null);watchEnd(null);ttl.textContent=NAMES[ab];ttl.classList.add('pk');PK.ab=ab;
  const n=Math.max(...D.verses[ab].map(v=>v[0]));let h=`<h2>${NAMES[ab]}</h2><div class="grid">`;
  for(let c=1;c<=n;c++)h+=`<button class="${rc[ab+':'+c]?'rd':''}" onclick="chap('${ab}',${c})">${c}</button>`;app.innerHTML=h+'</div><p class="foot">초록 글자는 끝까지 읽은 장이에요.</p>';window.scrollTo(0,0)}
 function chap(ab,c,vnum){setBack(()=>chapters(ab));setView({ab,c});ttl.textContent=NAMES[ab]+' '+c+'장';
@@ -397,24 +455,26 @@ function flip(d){const v=view;if(!v)return;let go;
  setTimeout(()=>{go();app.getAnimations().forEach(x=>x.cancel());app.animate([{transform:`translateX(${d*48}px)`,opacity:0},{transform:'none',opacity:1}],{duration:180,easing:'ease-out'});flipping=0},130)}
 function swipeHint(){if(LS.get('swipeHint'))return;LS.set('swipeHint','1');setTimeout(()=>toast('옆으로 밀면 다음·이전으로 넘어가요'),600)}
 
-// 시작 화면: 매번 잠깐 '두둥' 띄우고, 설명 한 장은 "일주일간 보지 않기"를 누르기 전까지 보여 줌
+// 시작 화면('두둥'+설명)은 처음 켤 때 한 번만. 그다음부터는 보던 화면으로 바로
 (function intro(){const el=document.getElementById('intro');let shown=false;
+ if(LS.get('introSeen')){el.remove();return}LS.set('introSeen','1');
  const close=()=>{el.classList.add('hide');setTimeout(()=>el.remove(),400)};
  const guide=()=>{if(shown)return;shown=true;
   if(+(LS.get('introHideUntil')||0)>Date.now()){close();return}
   el.innerHTML=`<div class="guide"><h2>📖 이렇게 읽어요</h2><ul>
   <li><span>⏳</span><div>성경 757개 사건을 <b>일어난 순서대로</b> 읽어요.</div></li>
   <li><span>👉</span><div>읽는 화면에서 <b>옆으로 밀면</b> 다음·이전으로 넘어가요.</div></li>
-  <li><span>💡</span><div>절 밑의 <b>작은 상자</b>는 그 절을 더 깊이 읽는 풀이예요.</div></li>
+  <li><span>💡</span><div>절 밑의 <b>흐린 글씨</b>는 그 절을 더 깊이 읽는 풀이예요.</div></li>
+  <li><span>🔠</span><div>위쪽 <b>가</b> 버튼으로 글자 크기를 바꿔요.</div></li>
   <li><span>🖍️</span><div>절을 누르면 <b>형광펜·밑줄·메모·이미지·듣기</b>를 쓸 수 있어요.</div></li>
   <li><span>📅</span><div>첫 화면에서 <b>90일·180일·1년</b> 읽기 플랜을 시작해 보세요.</div></li>
   <li><span>💬</span><div><b>질문</b> 탭에 궁금한 것을 편하게 적으면 풀이에서 답을 찾아 드려요.</div></li></ul>
-  <label><input type="checkbox" id="ig"> 일주일간 보지 않기</label><button class="pri" id="ib">시작하기</button></div>`;
-  el.querySelector('#ib').onclick=()=>{if(el.querySelector('#ig').checked)LS.set('introHideUntil',Date.now()+7*864e5);close()}};
+  <button class="pri" id="ib">시작하기</button></div>`;
+  el.querySelector('#ib').onclick=close};
  setTimeout(guide,2400);el.addEventListener('click',e=>{if(!shown)guide()})})();
 
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-Promise.all([fetch('data.json').then(r=>r.json()),fetch('notes.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([d,g])=>{D=d;GL=g;load();loadHl();home()}).catch(e=>{app.textContent='데이터를 불러오지 못했어요.'});
+Promise.all([fetch('data.json').then(r=>r.json()),fetch('notes.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([d,g])=>{D=d;GL=g;load();loadHl();home();resume()}).catch(e=>{app.textContent='데이터를 불러오지 못했어요.'});
 </script>
 </body>
 </html>
